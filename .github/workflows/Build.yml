@@ -19,6 +19,15 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.7'
+      - name: Ensure Material XML Dependency
+        run: |
+          if [ -f app/build.gradle.kts ]; then
+            grep -q "com.google.android.material:material" app/build.gradle.kts || \
+              sed -i 's/dependencies {/dependencies {\n    implementation("com.google.android.material:material:1.12.0")/' app/build.gradle.kts
+          elif [ -f app/build.gradle ]; then
+            grep -q "com.google.android.material:material" app/build.gradle || \
+              sed -i "s/dependencies {/dependencies {\n    implementation 'com.google.android.material:material:1.12.0'/" app/build.gradle
+          fi
       - name: Build Debug APK
         run: gradle assembleDebug -Pandroid.useAndroidX=true --max-workers=2 --stacktrace
       - uses: actions/upload-artifact@v7
